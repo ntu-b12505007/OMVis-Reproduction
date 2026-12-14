@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OMVis — Design Space Gallery (168 Non-Symmetrical Designs)</title>
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --border: #d0d7de;
+            --text: #1f2328;
+            --muted: #59636e;
+            --accent: #0969da;
+            --accent-bg: #ddf4ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        .header-top {
+            max-width: 1440px;
+            margin: 0 auto 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .count-badge {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-bg);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .filter-bar {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        select, button {
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        select:focus, button:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        button:hover {
+            background: #f0f3f6;
+        }
+
+        main {
+            max-width: 1440px;
+            margin: 22px auto;
+            padding: 0 24px 40px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(540px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 620px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .vis-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid #eaeef2;
+            padding-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #f0f3f6;
+            color: var(--text);
+            border: 1px solid #e1e4e8;
+        }
+
+        .tag.mark-tag {
+            background: #e8f5e9;
+            border-color: #a5d6a7;
+            color: #1b5e20;
+            font-weight: 600;
+        }
+
+        .tag.eplusm-tag {
+            background: var(--accent-bg);
+            border-color: #79c0ff;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .svg-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 360px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+            background: var(--card);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <h1>OMVis — Design Space Gallery</h1>
+            <span class="count-badge" id="result-count">Loading...</span>
+        </div>
+
+        <div class="filter-bar">
+            <label class="filter-group">
+                Dataset:
+                <select id="filter-dataset">
+                    <option value="all">All datasets</option>
+                    <option value="nominalSmall">Nominal</option>
+                    <option value="quantitativeSmall">Quantitative</option>
+                    <option value="rankingSmall">Ordinal</option>
+                    <option value="datesSmall">Date</option>
+                </select>
+            </label>
+
+            <label class="filter-group">
+                Mark:
+                <select id="filter-mark">
+                    <option value="all">All marks</option>
+                    <option value="point">Point</option>
+                    <option value="line">Line</option>
+                    <option value="area-line">Area</option>
+                </select>
+            </label>
+
+            <label class="filter-group">
+                Visual Channel:
+                <select id="filter-channel">
+                    <option value="all">All channels</option>
+                    <option value="positionX">Position X</option>
+                    <option value="positionY">Position Y</option>
+                    <option value="column">Column</option>
+                    <option value="row">Row</option>
+                    <option value="length">Length</option>
+                    <option value="area">Area</option>
+                    <option value="colorIntensity">Color Intensity</option>
+                    <option value="colorHue">Color Hue</option>
+                    <option value="shape">Shape</option>
+                </select>
+            </label>
+
+            <label class="filter-group">
+                Scale:
+                <select id="filter-scale">
+                    <option value="all">All scales</option>
+                    <option value="eplusm">EplusM (Combined)</option>
+                    <option value="separated">Separated (Exponent &amp; Mantissa)</option>
+                </select>
+            </label>
+
+            <button type="button" id="reset-btn">Reset Filters</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="gallery-grid" id="gallery-container">
+            <div class="empty-state">Loading Parquet datasets...</div>
+        </div>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

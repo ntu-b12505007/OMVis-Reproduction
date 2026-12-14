@@ -1,0 +1,376 @@
+import * as Plot from "@observablehq/plot";
+
+const SENTIMENT_ORDER = [
+    "1-Very Negative",
+    "2-Negative",
+    "3-Partially Negative",
+    "4-Neutral",
+    "5-Partially Positive",
+    "6-Positive",
+    "7-Very Positive"
+];
+
+// Format integer exponent e as 10^e (e.g., 4 -> "10,000")
+function formatExponentTick(e) {
+    return Math.pow(10, e).toLocaleString("en-US");
+}
+
+// Format EplusM ticks: show 10^e at integers and 5 * 10^e at midpoints
+function formatEplusMTick(sVal) {
+    const e = Math.floor(sVal + 1e-9);
+    const frac = sVal - e;
+
+    if (Math.abs(frac) < 1e-6) {
+        return Math.pow(10, e).toLocaleString("en-US");
+    }
+    if (Math.abs(frac - 0.5) < 1e-6) {
+        return (5 * Math.pow(10, e)).toLocaleString("en-US");
+    }
+    return "";
+}
+
+// Generate major (integer exponents) and minor (mantissa = 2.5, 5, 7.5) ticks
+function getEplusMTicks(minExp, maxExp) {
+    const major = [];
+    const minor = [];
+
+    for (let e = minExp; e <= maxExp; e++) {
+        major.push(e);
+        if (e < maxExp) {
+            minor.push(e + (2.5 - 1) / 9);
+            minor.push(e + 0.5);
+            minor.push(e + (7.5 - 1) / 9);
+        }
+    }
+
+    return { major, minor };
+}
+
+// Map attribute-keyed channels to Plot field names
+function resolveChannelFields(dataset, channels) {
+    const fieldByChannel = {
+        positionX: null,
+        positionY: null,
+        column: null,
+        row: null,
+        length: null,
+        area: null,
+        colorIntensity: null,
+        colorHue: null,
+        shape: null
+    };
+
+    fieldByChannel[channels.attribute2] = dataset.attribute;
+
+    if (channels.exponent === channels.mantissa) {
+        fieldByChannel[channels.exponent] = "eplusm";
+    } else {
+        fieldByChannel[channels.exponent] = "exponent";
+        fieldByChannel[channels.mantissa] = "mantissa";
+    }
+
+    return fieldByChannel;
+}
+
+// Build axis scale options based on bound field
+function buildAxisScale(field, minExp, maxExp, label) {
+    if (!field) return { axis: null };
+
+    if (field === "eplusm") {
+        const { major } = getEplusMTicks(minExp, maxExp);
+        return {
+            label,
+            domain: [minExp, maxExp + 1],
+            ticks: major,
+            tickFormat: formatEplusMTick
+        };
+    }
+
+    if (field === "exponent") {
+        const ticks = [];
+        for (let e = minExp; e <= maxExp; e++) ticks.push(e);
+        return {
+            label,
+            domain: [minExp - 0.3, maxExp + 0.3],
+            ticks,
+            tickFormat: formatExponentTick
+        };
+    }
+
+    if (field === "mantissa") {
+        return {
+            label,
+            domain: [0, 10],
+            ticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        };
+    }
+
+    if (field === "Sentiment") {
+        return {
+            label,
+            domain: SENTIMENT_ORDER
+        };
+    }
+
+    return { label };
+}
+
+// Render a single OMVis design into an Observable Plot SVG element
+export function renderOMVisPlot(combination, rows, options = {}) {
+    const { dataset, mark, channels } = combination;
+    const { width = 640, height = 420 } = options;
+
+    const fields = resolveChannelFields(dataset, channels);
+    const exponents = rows.map((d) => d.exponent);
+    const minExp = Math.min(...exponents);
+    const maxExp = Math.max(...exponents);
+
+    // Dynamically expand dimensions and margins when Column/Row facets are active
+    const colCount = fields.column ? new Set(rows.map((d) => d[fields.column])).size : 0;
+    const rowCount = fields.row ? new Set(rows.map((d) => d[fields.row])).size : 0;
+
+    const computedWidth = fields.column
+        ? Math.max(width, colCount * 115 + 180)
+        : width;
+    const computedHeight = fields.row
+        ? Math.max(height, rowCount * 115 + 120)
+        : height;
+    const computedMarginRight = fields.row ? 135 : 30;
+    const computedMarginTop = fields.column ? 45 : 25;
+
+    const marks = [];
+
+    // 1. Add EplusM reference gridlines (thick black at 10^e, thin grey at 2.5, 5, 7.5)
+    if (fields.positionY === "eplusm") {
+        const { major, minor } = getEplusMTicks(minExp, maxExp);
+        marks.push(
+            Plot.ruleY(minor, { stroke: "#d9d9d9", strokeWidth: 0.7 }),
+            Plot.ruleY(major, { stroke: "#111111", strokeWidth: 1.3 })
+        );
+    }
+    if (fields.positionX === "eplusm") {
+        const { major, minor } = getEplusMTicks(minExp, maxExp);
+        marks.push(
+            Plot.ruleX(minor, { stroke: "#d9d9d9", strokeWidth: 0.7 }),
+            Plot.ruleX(major, { stroke: "#111111", strokeWidth: 1.3 })
+        );
+    }
+
+    const colorField = fields.colorHue || fields.colorIntensity || undefined;
+    const defaultFill = "#c5c6db";
+    const defaultStroke = "#1f2348";
+
+    // 2. Construct geometric mark according to Section 3.2
+    if (mark === "point") {
+        if (fields.length) {
+            const maxLen = Math.max(...rows.map((d) => Number(d[fields.length]) || 0)) || 1;
+
+            // Point + Length renders as a 1D Rule mark
+            if (fields.positionY && !fields.positionX) {
+                marks.push(
+                    Plot.ruleY(rows, {
+                        y: fields.positionY,
+                        x1: 0,
+                        x2: fields.length,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 3
+                    })
+                );
+            } else if (fields.positionX && !fields.positionY) {
+                marks.push(
+                    Plot.ruleX(rows, {
+                        x: fields.positionX,
+                        y1: 0,
+                        y2: fields.length,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 3
+                    })
+                );
+            } else {
+                // Both X and Y occupied -> vertical rule segment proportional to normalized length
+                const span = fields.positionY === "exponent" ? 0.6 : 0.45;
+                marks.push(
+                    Plot.ruleX(rows, {
+                        x: fields.positionX,
+                        y1: fields.positionY,
+                        y2: (d) => d[fields.positionY] + ((Number(d[fields.length]) || 0) / maxLen) * span,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 3
+                    })
+                );
+            }
+        } else {
+            // Standard Dot mark
+            marks.push(
+                Plot.dot(rows, {
+                    x: fields.positionX || undefined,
+                    y: fields.positionY || undefined,
+                    fx: fields.column || undefined,
+                    fy: fields.row || undefined,
+                    r: fields.area || 6,
+                    fill: colorField || defaultFill,
+                    stroke: colorField || defaultStroke,
+                    strokeWidth: 1.8,
+                    fillOpacity: 1,
+                    symbol: fields.shape || "circle"
+                })
+            );
+        }
+    } else if (mark === "line") {
+        if (dataset.type === "date") {
+            // Temporal Line mark renders as Rect (1-day interval)
+            const oneDayMs = 24 * 60 * 60 * 1000;
+            if (fields.positionX === "Date") {
+                const baselineY = fields.positionY === "eplusm" ? minExp : 0;
+                marks.push(
+                    Plot.rectY(rows, {
+                        x1: (d) => d.Date,
+                        x2: (d) => new Date(d.Date.getTime() + oneDayMs),
+                        y1: baselineY,
+                        y2: fields.positionY,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        fill: colorField || defaultFill,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 1.2
+                    })
+                );
+            } else {
+                const baselineX = fields.positionX === "eplusm" ? minExp : 0;
+                marks.push(
+                    Plot.rectX(rows, {
+                        y1: (d) => d.Date,
+                        y2: (d) => new Date(d.Date.getTime() + oneDayMs),
+                        x1: baselineX,
+                        x2: fields.positionX,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        fill: colorField || defaultFill,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 1.2
+                    })
+                );
+            }
+        } else {
+            // Nominal / Ordinal Line mark renders as Bar
+            const isHorizontal =
+                fields.positionX === "eplusm" ||
+                fields.positionX === "exponent" ||
+                fields.positionX === "mantissa" ||
+                (fields.length && !fields.positionY);
+
+            if (isHorizontal) {
+                const valField = fields.positionX || fields.length;
+                const baselineX = valField === "eplusm" ? minExp : 0;
+                marks.push(
+                    Plot.barX(rows, {
+                        y: fields.positionY || undefined,
+                        x1: baselineX,
+                        x2: valField,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        fill: colorField || defaultFill,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 1.2
+                    })
+                );
+            } else {
+                const valField = fields.positionY || fields.length;
+                const baselineY = valField === "eplusm" ? minExp : 0;
+                marks.push(
+                    Plot.barY(rows, {
+                        x: fields.positionX || undefined,
+                        y1: baselineY,
+                        y2: valField,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        fill: colorField || defaultFill,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 1.2
+                    })
+                );
+            }
+        }
+    } else if (mark === "area-line") {
+        // Sort chronologically so area polygon connects properly
+        const sortedRows = [...rows].sort((a, b) => a.Date - b.Date);
+
+        if (fields.positionX === "Date") {
+            const baselineY = fields.positionY === "eplusm" ? minExp : 0;
+            marks.push(
+                Plot.areaY(sortedRows, {
+                    x: "Date",
+                    y1: baselineY,
+                    y2: fields.positionY,
+                    fill: colorField || defaultFill,
+                    fillOpacity: 0.75,
+                    stroke: colorField || defaultStroke,
+                    strokeWidth: 1.8
+                })
+            );
+        } else {
+            const baselineX = fields.positionX === "eplusm" ? minExp : 0;
+            marks.push(
+                Plot.areaX(sortedRows, {
+                    y: "Date",
+                    x1: baselineX,
+                    x2: fields.positionX,
+                    fill: colorField || defaultFill,
+                    fillOpacity: 0.75,
+                    stroke: colorField || defaultStroke,
+                    strokeWidth: 1.8
+                })
+            );
+        }
+    }
+
+    // Draw border frame around populated facet cells when Column or Row is active
+    if (fields.column || fields.row) {
+        marks.push(Plot.frame({ stroke: "#1f2348", strokeWidth: 1.1 }));
+    }
+
+    // 3. Assemble Plot configuration
+    return Plot.plot({
+        width: computedWidth,
+        height: computedHeight,
+        marginTop: computedMarginTop,
+        marginLeft: 75,
+        marginBottom: 55,
+        marginRight: computedMarginRight,
+        style: { color: "#1f2348", fontSize: "12px" },
+        grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
+        x: buildAxisScale(fields.positionX, minExp, maxExp, fields.positionX),
+        y: buildAxisScale(fields.positionY, minExp, maxExp, fields.positionY),
+        fx: fields.column
+            ? {
+                  label: fields.column,
+                  padding: 0.12,
+                  tickFormat: fields.column === "exponent" ? formatExponentTick : undefined
+              }
+            : undefined,
+        fy: fields.row
+            ? {
+                  label: fields.row,
+                  padding: 0.12,
+                  reverse: fields.row === "exponent",
+                  tickFormat: fields.row === "exponent" ? formatExponentTick : undefined
+              }
+            : undefined,
+        r: fields.area ? { range: [4, 24] } : undefined,
+        color: colorField
+            ? {
+                  legend: true,
+                  scheme: fields.colorHue ? "observable10" : "blues",
+                  tickFormat: fields.colorIntensity === "exponent" ? formatExponentTick : undefined
+              }
+            : undefined,
+        symbol: fields.shape ? { legend: true } : undefined,
+        marks
+    });
+}

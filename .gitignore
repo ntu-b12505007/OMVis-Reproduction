@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Logs & local environment
+*.log
+.env
+.env.local
+
+# macOS & editor artifacts
+.DS_Store
+.vscode/
+.idea/
