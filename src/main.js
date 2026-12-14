@@ -88,7 +88,7 @@ function renderGallery() {
     if (filtered.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                No non-symmetrical designs match the selected filter combination.
+                No designs match the selected filter combination.
             </div>
         `;
         return;
