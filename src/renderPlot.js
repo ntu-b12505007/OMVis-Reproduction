@@ -146,27 +146,35 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const colCount = fields.column ? new Set(rows.map((d) => d[fields.column])).size : 0;
     const rowCount = fields.row ? new Set(rows.map((d) => d[fields.row])).size : 0;
 
-    const isTextY = fields.positionY === "Category" || fields.positionY === "Sentiment";
-    const isLongNumOrDateY =
+    const isTextLeft =
+        fields.positionY === "Category" ||
+        fields.positionY === "Sentiment" ||
+        fields.row === "Category" ||
+        fields.row === "Sentiment";
+    const isLongNumOrDateLeft =
         fields.positionY === "exponent" ||
         fields.positionY === "eplusm" ||
-        fields.positionY === "Date";
+        fields.positionY === "Date" ||
+        fields.row === "exponent";
     const isTextX = fields.positionX === "Category" || fields.positionX === "Sentiment";
 
-    const computedMarginLeft = isTextY
-        ? 155 : (isLongNumOrDateY ? 135 : (isTextX ? 115 : 95));
+    const computedMarginLeft = isTextLeft
+        ? 165 : (isLongNumOrDateLeft ? 135 : (isTextX ? 115 : 95));
 
-    const computedMarginRight = fields.row ? 135 : 35;
+    const computedMarginRight = 35;
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
 
     const extraLeft = computedMarginLeft - 75;
     const computedWidth = fields.column
-        ? Math.max(width + extraLeft, colCount * 115 + 180 + extraLeft)
+        ? Math.max(width + extraLeft, colCount * 90 + 180 + extraLeft)
         : width + extraLeft;
     const computedHeight =
         (fields.row ? Math.max(height, rowCount * 95 + 110) : height) +
         (isTextX ? 60 : 0);
+
+    const fontScale = Math.min(1.45, Math.max(1, computedWidth / 680));
+    const computedFontSize = `${Math.round(12 * fontScale)}px`;
 
     const marks = [];
 
@@ -452,7 +460,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         marginLeft: computedMarginLeft,
         marginBottom: computedMarginBottom,
         marginRight: computedMarginRight,
-        style: { color: "#1f2348", fontSize: "12px" },
+        style: { color: "#1f2348", fontSize: computedFontSize },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
         x: buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x"),
         y: buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
@@ -466,6 +474,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         fy: fields.row
             ? {
                   label: formatFieldLabel(fields.row),
+                  labelOffset: 115,
                   padding: 0.12,
                   reverse: fields.row === "exponent",
                   tickFormat: fields.row === "exponent" ? formatExponentTick : undefined
