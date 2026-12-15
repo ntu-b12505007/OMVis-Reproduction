@@ -82,7 +82,7 @@ function formatFieldLabel(field) {
 }
 
 // Build axis scale options based on bound field
-function buildAxisScale(field, minExp, maxExp, label, axis = "y", isFacetedX = false) {
+function buildAxisScale(field, minExp, maxExp, label, axis = "y", isFaceted = false) {
     if (!field) return { axis: null };
 
     if (field === "eplusm") {
@@ -110,7 +110,7 @@ function buildAxisScale(field, minExp, maxExp, label, axis = "y", isFacetedX = f
         return {
             label,
             domain: [0, 10],
-            ticks: isFacetedX ? [1, 5, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            ticks: isFaceted ? [1, 5, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         };
     }
 
@@ -527,7 +527,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             ...(mark === "point" && fields.positionX ? { inset: fields.area ? 26 : 10 } : {})
         },
         y: {
-            ...buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
+            ...buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y", Boolean(fields.row)),
             ...(mark === "point" && fields.positionY ? { inset: fields.area ? 26 : 10 } : {})
         },
         fx: fields.column
