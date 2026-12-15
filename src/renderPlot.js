@@ -158,20 +158,28 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         fields.row === "exponent";
     const isTextX = fields.positionX === "Category" || fields.positionX === "Sentiment";
 
+    const isTextRight =
+        fields.row === "Category" ||
+        fields.row === "Sentiment";
+    const isLongNumRight =
+        fields.row === "exponent";
+
     const fontScale = Math.min(1.45, Math.max(1, (fields.column ? Math.max(width, colCount * 90 + 180) : width) / 680));
     const computedFontSize = `${Math.round(12 * fontScale)}px`;
 
     const computedMarginLeft = Math.round(
         (isTextLeft ? 165 : (isLongNumOrDateLeft ? 155 : (isTextX ? 115 : 95))) * fontScale
     );
-    const computedMarginRight = 35;
+    const computedMarginRight = Math.round(
+        (fields.row ? (isTextRight ? 165 : (isLongNumRight ? 150 : 95)) : 35) * fontScale
+    );
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
 
-    const extraLeft = computedMarginLeft - 75;
+    const extraHorizontal = (computedMarginLeft - 75) + (computedMarginRight - 35);
     const computedWidth = fields.column
-        ? Math.max(width + extraLeft, colCount * 90 + 180 + extraLeft)
-        : width + extraLeft;
+        ? Math.max(width + extraHorizontal, colCount * 90 + 180 + extraHorizontal)
+        : width + extraHorizontal;
     const computedHeight =
         (fields.row ? Math.max(height, rowCount * 95 + 110) : height) +
         (isTextX ? 60 : 0);
