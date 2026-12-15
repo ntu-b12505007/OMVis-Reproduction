@@ -164,15 +164,21 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const isLongNumRight =
         fields.row === "exponent";
 
-    const fontScale = Math.min(1.45, Math.max(1, (fields.column ? Math.max(width, colCount * 90 + 180) : width) / 680));
+    // 先算基礎邊距（不乘 fontScale）
+    const baseMarginLeft = isTextLeft ? 165 : (isLongNumOrDateLeft ? 155 : (isTextX ? 115 : 95));
+    const baseMarginRight = fields.row ? (isTextRight ? 165 : (isLongNumRight ? 150 : 95)) : 35;
+
+    const baseExtraHorizontal = (baseMarginLeft - 75) + (baseMarginRight - 35);
+    const baseWidth = fields.column
+        ? Math.max(width + baseExtraHorizontal, colCount * 90 + 180 + baseExtraHorizontal)
+        : width + baseExtraHorizontal;
+
+    // 依照最終畫布總寬度計算字體補償倍率（上限放寬至 1.75）
+    const fontScale = Math.min(1.75, Math.max(1, baseWidth / 680));
     const computedFontSize = `${Math.round(12 * fontScale)}px`;
 
-    const computedMarginLeft = Math.round(
-        (isTextLeft ? 165 : (isLongNumOrDateLeft ? 155 : (isTextX ? 115 : 95))) * fontScale
-    );
-    const computedMarginRight = Math.round(
-        (fields.row ? (isTextRight ? 165 : (isLongNumRight ? 150 : 95)) : 35) * fontScale
-    );
+    const computedMarginLeft = Math.round(baseMarginLeft * fontScale);
+    const computedMarginRight = Math.round(baseMarginRight * fontScale);
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
 
