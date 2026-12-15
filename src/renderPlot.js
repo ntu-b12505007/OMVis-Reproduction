@@ -113,6 +113,13 @@ function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
         };
     }
 
+    if (field === "Category") {
+        return {
+            label,
+            ...(axis === "x" ? { tickRotate: -35 } : {})
+        };
+    }
+
     return { label };
 }
 
@@ -130,20 +137,28 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const colCount = fields.column ? new Set(rows.map((d) => d[fields.column])).size : 0;
     const rowCount = fields.row ? new Set(rows.map((d) => d[fields.row])).size : 0;
 
-    const isTextX = fields.positionX === "Category" || fields.positionX === "Sentiment";
     const isTextY = fields.positionY === "Category" || fields.positionY === "Sentiment";
+    const isLongNumOrDateY =
+        fields.positionY === "exponent" ||
+        fields.positionY === "eplusm" ||
+        fields.positionY === "Date";
+    const isTextX = fields.positionX === "Category" || fields.positionX === "Sentiment";
 
-    const computedWidth = fields.column
-        ? Math.max(width, colCount * 115 + 180)
-        : (isTextY ? Math.max(width, 715) : width);
-    const computedHeight = fields.row
-        ? Math.max(height, rowCount * 115 + 120)
-        : height;
+    const computedMarginLeft = isTextY
+        ? 155 : (isLongNumOrDateY ? 135 : (isTextX ? 115 : 95));
 
-    const computedMarginLeft = isTextY ? 150 : 75;
-    const computedMarginRight = fields.row ? 135 : 30;
+    const computedMarginRight = fields.row ? 135 : 35;
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
+
+    // 同步補足因為加大 marginLeft 而需要的總寬度，維持繪圖區比例不被壓縮
+    const extraLeft = computedMarginLeft - 75;
+    const computedWidth = fields.column
+        ? Math.max(width + extraLeft, colCount * 115 + 180 + extraLeft)
+        : width + extraLeft;
+    const computedHeight =
+        (fields.row ? Math.max(height, rowCount * 115 + 120) : height) +
+        (isTextX ? 60 : 0);
 
     const marks = [];
 
