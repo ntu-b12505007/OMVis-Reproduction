@@ -385,7 +385,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
 
                 if (isHorizontal) {
                     const valField = fields.positionX || fields.length;
-                    const baselineX = valField === "eplusm" ? minExp : 0;
+                    const baselineX =
+                        valField === "eplusm"
+                            ? minExp
+                            : valField === "exponent"
+                            ? minExp - 0.3
+                            : 0;
                     marks.push(
                         Plot.barX(rows, {
                             y: fields.positionY || undefined,
@@ -400,7 +405,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     );
                 } else {
                     const valField = fields.positionY || fields.length;
-                    const baselineY = valField === "eplusm" ? minExp : 0;
+                    const baselineY =
+                        valField === "eplusm"
+                            ? minExp
+                            : valField === "exponent"
+                            ? minExp - 0.3
+                            : 0;
                     marks.push(
                         Plot.barY(rows, {
                             x: fields.positionX || undefined,
