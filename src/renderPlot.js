@@ -109,14 +109,6 @@ function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
         return {
             label,
             domain: SENTIMENT_ORDER,
-            ...(axis === "y" ? { labelAnchor: "top" } : {})
-        };
-    }
-
-    if (field === "Category") {
-        return {
-            label,
-            ...(axis === "y" ? { labelAnchor: "top" } : {})
         };
     }
 
@@ -141,11 +133,11 @@ export function renderOMVisPlot(combination, rows, options = {}) {
 
     const computedWidth = fields.column
         ? Math.max(width, colCount * 115 + 180)
-        : (isTextY ? Math.max(width, 695) : width);
+        : (isTextY ? Math.max(width, 715) : width);
     const computedHeight = fields.row
         ? Math.max(height, rowCount * 115 + 120)
         : height;
-    const computedMarginLeft = isTextY ? 130 : 75;
+    const computedMarginLeft = isTextY ? 150 : 75;
     const computedMarginRight = fields.row ? 135 : 30;
     const computedMarginTop = fields.column ? 45 : 25;
 
