@@ -376,7 +376,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     );
                 }
             } else {
-                // Nominal / Ordinal Line mark renders as Bar
+                // Nominal / Ordinal Line mark renders as Bar (or Rule when the orthogonal axis is unassigned)
                 const isHorizontal =
                     fields.positionX === "eplusm" ||
                     fields.positionX === "exponent" ||
@@ -391,18 +391,32 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                             : valField === "exponent"
                             ? minExp - 0.3
                             : 0;
-                    marks.push(
-                        Plot.barX(rows, {
-                            y: fields.positionY || undefined,
-                            x1: baselineX,
-                            x2: valField,
-                            fx: fields.column || undefined,
-                            fy: fields.row || undefined,
-                            fill: colorField || defaultFill,
-                            stroke: colorField || defaultStroke,
-                            strokeWidth: 1.2
-                        })
-                    );
+
+                    if (!fields.positionY) {
+                        // Y 軸未分配時，所有資料在同一個 Y 通道，改用垂直短線標示各值位置，避免實心長條完全互相遮蓋
+                        marks.push(
+                            Plot.ruleX(rows, {
+                                x: valField,
+                                fx: fields.column || undefined,
+                                fy: fields.row || undefined,
+                                stroke: colorField || defaultStroke,
+                                strokeWidth: 3
+                            })
+                        );
+                    } else {
+                        marks.push(
+                            Plot.barX(rows, {
+                                y: fields.positionY,
+                                x1: baselineX,
+                                x2: valField,
+                                fx: fields.column || undefined,
+                                fy: fields.row || undefined,
+                                fill: colorField || defaultFill,
+                                stroke: colorField || defaultStroke,
+                                strokeWidth: 1.2
+                            })
+                        );
+                    }
                 } else {
                     const valField = fields.positionY || fields.length;
                     const baselineY =
@@ -411,18 +425,32 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                             : valField === "exponent"
                             ? minExp - 0.3
                             : 0;
-                    marks.push(
-                        Plot.barY(rows, {
-                            x: fields.positionX || undefined,
-                            y1: baselineY,
-                            y2: valField,
-                            fx: fields.column || undefined,
-                            fy: fields.row || undefined,
-                            fill: colorField || defaultFill,
-                            stroke: colorField || defaultStroke,
-                            strokeWidth: 1.2
-                        })
-                    );
+
+                    if (!fields.positionX) {
+                        // X 軸未分配時（如 #14: EplusM -> Position Y, Sentiment -> Color Intensity），改用水平線段顯示各色階位置
+                        marks.push(
+                            Plot.ruleY(rows, {
+                                y: valField,
+                                fx: fields.column || undefined,
+                                fy: fields.row || undefined,
+                                stroke: colorField || defaultStroke,
+                                strokeWidth: 3
+                            })
+                        );
+                    } else {
+                        marks.push(
+                            Plot.barY(rows, {
+                                x: fields.positionX,
+                                y1: baselineY,
+                                y2: valField,
+                                fx: fields.column || undefined,
+                                fy: fields.row || undefined,
+                                fill: colorField || defaultFill,
+                                stroke: colorField || defaultStroke,
+                                strokeWidth: 1.2
+                            })
+                        );
+                    }
                 }
             }
         }
