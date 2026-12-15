@@ -82,7 +82,7 @@ function formatFieldLabel(field) {
 }
 
 // Build axis scale options based on bound field
-function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
+function buildAxisScale(field, minExp, maxExp, label, axis = "y", isFacetedX = false) {
     if (!field) return { axis: null };
 
     if (field === "eplusm") {
@@ -110,7 +110,7 @@ function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
         return {
             label,
             domain: [0, 10],
-            ticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            ticks: isFacetedX ? [1, 5, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         };
     }
 
@@ -158,9 +158,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         fields.row === "exponent";
     const isTextX = fields.positionX === "Category" || fields.positionX === "Sentiment";
 
-    const computedMarginLeft = isTextLeft
-        ? 165 : (isLongNumOrDateLeft ? 135 : (isTextX ? 115 : 95));
+    const fontScale = Math.min(1.45, Math.max(1, (fields.column ? Math.max(width, colCount * 90 + 180) : width) / 680));
+    const computedFontSize = `${Math.round(12 * fontScale)}px`;
 
+    const computedMarginLeft = Math.round(
+        (isTextLeft ? 165 : (isLongNumOrDateLeft ? 155 : (isTextX ? 115 : 95))) * fontScale
+    );
     const computedMarginRight = 35;
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
@@ -172,10 +175,6 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const computedHeight =
         (fields.row ? Math.max(height, rowCount * 95 + 110) : height) +
         (isTextX ? 60 : 0);
-
-    const fontScale = Math.min(1.45, Math.max(1, computedWidth / 680));
-    const computedFontSize = `${Math.round(12 * fontScale)}px`;
-
     const marks = [];
 
     // 1. Add EplusM reference gridlines (thick black at 10^e, thin grey at 2.5, 5, 7.5)
@@ -462,7 +461,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         marginRight: computedMarginRight,
         style: { color: "#1f2348", fontSize: computedFontSize },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
-        x: buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x"),
+        x: buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x", Boolean(fields.column)),
         y: buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
         fx: fields.column
             ? {
@@ -474,7 +473,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         fy: fields.row
             ? {
                   label: formatFieldLabel(fields.row),
-                  labelOffset: 115,
+                  labelOffset: Math.round(120 * fontScale),
                   padding: 0.12,
                   reverse: fields.row === "exponent",
                   tickFormat: fields.row === "exponent" ? formatExponentTick : undefined
