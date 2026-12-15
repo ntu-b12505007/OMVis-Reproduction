@@ -522,8 +522,14 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         marginRight: computedMarginRight,
         style: { color: "#1f2348", fontSize: "12px" },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
-        x: buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x", Boolean(fields.column)),
-        y: buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
+        x: {
+            ...buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x", Boolean(fields.column)),
+            ...(mark === "point" && fields.positionX ? { inset: fields.area ? 26 : 10 } : {})
+        },
+        y: {
+            ...buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
+            ...(mark === "point" && fields.positionY ? { inset: fields.area ? 26 : 10 } : {})
+        },
         fx: fields.column
             ? {
                   label: formatFieldLabel(fields.column),
