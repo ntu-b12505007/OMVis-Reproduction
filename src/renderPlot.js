@@ -109,6 +109,7 @@ function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
         return {
             label,
             domain: SENTIMENT_ORDER,
+            ...(axis === "x" ? { tickRotate: -35 } : {})
         };
     }
 
@@ -129,6 +130,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const colCount = fields.column ? new Set(rows.map((d) => d[fields.column])).size : 0;
     const rowCount = fields.row ? new Set(rows.map((d) => d[fields.row])).size : 0;
 
+    const isTextX = fields.positionX === "Category" || fields.positionX === "Sentiment";
     const isTextY = fields.positionY === "Category" || fields.positionY === "Sentiment";
 
     const computedWidth = fields.column
@@ -137,9 +139,11 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const computedHeight = fields.row
         ? Math.max(height, rowCount * 115 + 120)
         : height;
+
     const computedMarginLeft = isTextY ? 150 : 75;
     const computedMarginRight = fields.row ? 135 : 30;
     const computedMarginTop = fields.column ? 45 : 25;
+    const computedMarginBottom = isTextX ? 115 : 55;
 
     const marks = [];
 
@@ -344,7 +348,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         height: computedHeight,
         marginTop: computedMarginTop,
         marginLeft: computedMarginLeft,
-        marginBottom: 55,
+        marginBottom: computedMarginBottom,
         marginRight: computedMarginRight,
         style: { color: "#1f2348", fontSize: "12px" },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
