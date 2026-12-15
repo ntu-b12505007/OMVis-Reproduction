@@ -288,6 +288,50 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     })
                 );
             }
+        } else if (fields.length) {
+            const maxLen = Math.max(...rows.map((d) => Number(d[fields.length]) || 0)) || 1;
+
+            if (fields.positionY && !fields.positionX) {
+                // Y 軸定位、X 軸未佔用 -> 水平線段長度表示 Length（如 #40: Exponent -> Y, Mantissa -> Length）
+                marks.push(
+                    Plot.ruleY(rows, {
+                        y: fields.positionY,
+                        x1: 0,
+                        x2: fields.length,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 4
+                    })
+                );
+            } else if (fields.positionX && !fields.positionY) {
+                // X 軸定位、Y 軸未佔用 -> 垂直線段長度表示 Length
+                marks.push(
+                    Plot.ruleX(rows, {
+                        x: fields.positionX,
+                        y1: 0,
+                        y2: fields.length,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 4
+                    })
+                );
+            } else {
+                // X 與 Y 皆已佔用 -> 在對應位置畫出比例長度的線段
+                const span = fields.positionY === "exponent" ? 0.6 : 0.45;
+                marks.push(
+                    Plot.ruleX(rows, {
+                        x: fields.positionX,
+                        y1: fields.positionY,
+                        y2: (d) => d[fields.positionY] + ((Number(d[fields.length]) || 0) / maxLen) * span,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 4
+                    })
+                );
+            }
         } else {
             const numericFields = new Set(["exponent", "mantissa", "eplusm"]);
             const isBothNumeric =
