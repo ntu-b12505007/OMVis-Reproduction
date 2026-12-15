@@ -72,6 +72,15 @@ function resolveChannelFields(dataset, channels) {
     return fieldByChannel;
 }
 
+// Format internal field names into capitalized display labels
+function formatFieldLabel(field) {
+    if (!field) return "";
+    if (field === "exponent") return "Exponent";
+    if (field === "mantissa") return "Mantissa";
+    if (field === "eplusm") return "EplusM";
+    return field;
+}
+
 // Build axis scale options based on bound field
 function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
     if (!field) return { axis: null };
@@ -371,14 +380,14 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         y: buildAxisScale(fields.positionY, minExp, maxExp, fields.positionY, "y"),
         fx: fields.column
             ? {
-                  label: fields.column,
+                  label: formatFieldLabel(fields.column),
                   padding: 0.12,
                   tickFormat: fields.column === "exponent" ? formatExponentTick : undefined
               }
             : undefined,
         fy: fields.row
             ? {
-                  label: fields.row,
+                  label: formatFieldLabel(fields.row),
                   padding: 0.12,
                   reverse: fields.row === "exponent",
                   tickFormat: fields.row === "exponent" ? formatExponentTick : undefined
