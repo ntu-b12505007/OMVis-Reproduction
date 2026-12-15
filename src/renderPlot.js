@@ -164,27 +164,16 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const isLongNumRight =
         fields.row === "exponent";
 
-    // 先算基礎邊距（不乘 fontScale）
-    const baseMarginLeft = isTextLeft ? 165 : (isLongNumOrDateLeft ? 155 : (isTextX ? 115 : 95));
-    const baseMarginRight = fields.row ? (isTextRight ? 165 : (isLongNumRight ? 150 : 95)) : 35;
-
-    const baseExtraHorizontal = (baseMarginLeft - 75) + (baseMarginRight - 35);
-    const baseWidth = fields.column
-        ? Math.max(width + baseExtraHorizontal, colCount * 90 + 180 + baseExtraHorizontal)
-        : width + baseExtraHorizontal;
-
-    // 依照最終畫布總寬度計算字體補償倍率（上限放寬至 1.75）
-    const fontScale = Math.min(1.75, Math.max(1, baseWidth / 680));
-    const computedFontSize = `${Math.round(12 * fontScale)}px`;
-
-    const computedMarginLeft = Math.round(baseMarginLeft * fontScale);
-    const computedMarginRight = Math.round(baseMarginRight * fontScale);
+    // Fixed 12px typography across all 168 charts for consistent visual hierarchy
+    const computedMarginLeft = isTextLeft ? 165 : (isLongNumOrDateLeft ? 150 : (isTextX ? 115 : 95));
+    const computedMarginRight = fields.row ? (isTextRight ? 165 : (isLongNumRight ? 150 : 95)) : 35;
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
 
     const extraHorizontal = (computedMarginLeft - 75) + (computedMarginRight - 35);
+    // Keep column width compact (72px/col) so 7-column charts stay close to standard width (~750px)
     const computedWidth = fields.column
-        ? Math.max(width + extraHorizontal, colCount * 90 + 180 + extraHorizontal)
+        ? Math.max(width + extraHorizontal, colCount * 72 + 120 + extraHorizontal)
         : width + extraHorizontal;
     const computedHeight =
         (fields.row ? Math.max(height, rowCount * 95 + 110) : height) +
@@ -473,7 +462,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         marginLeft: computedMarginLeft,
         marginBottom: computedMarginBottom,
         marginRight: computedMarginRight,
-        style: { color: "#1f2348", fontSize: computedFontSize },
+        style: { color: "#1f2348", fontSize: "12px" },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
         x: buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x", Boolean(fields.column)),
         y: buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
@@ -487,7 +476,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         fy: fields.row
             ? {
                   label: formatFieldLabel(fields.row),
-                  labelOffset: Math.round(120 * fontScale),
+                  labelOffset: 115,
                   padding: 0.12,
                   reverse: fields.row === "exponent",
                   tickFormat: fields.row === "exponent" ? formatExponentTick : undefined
