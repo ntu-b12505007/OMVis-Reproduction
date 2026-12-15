@@ -136,13 +136,14 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const colCount = fields.column ? new Set(rows.map((d) => d[fields.column])).size : 0;
     const rowCount = fields.row ? new Set(rows.map((d) => d[fields.row])).size : 0;
 
+    const isTextY = fields.positionY === "Category" || fields.positionY === "Sentiment";
+
     const computedWidth = fields.column
         ? Math.max(width, colCount * 115 + 180)
         : (isTextY ? Math.max(width, 695) : width);
     const computedHeight = fields.row
         ? Math.max(height, rowCount * 115 + 120)
         : height;
-    const isTextY = fields.positionY === "Category" || fields.positionY === "Sentiment";
     const computedMarginLeft = isTextY ? 130 : 75;
     const computedMarginRight = fields.row ? 135 : 30;
     const computedMarginTop = fields.column ? 45 : 25;
