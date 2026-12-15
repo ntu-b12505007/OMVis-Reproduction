@@ -455,10 +455,16 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             }
         }
     } else if (mark === "area-line") {
+        // Sort chronologically so area polygon connects properly
         const sortedRows = [...rows].sort((a, b) => a.Date - b.Date);
 
         if (fields.positionX === "Date") {
-            const baselineY = fields.positionY === "eplusm" ? minExp : 0;
+            const baselineY =
+                fields.positionY === "eplusm"
+                    ? minExp
+                    : fields.positionY === "exponent"
+                    ? minExp - 0.3
+                    : 0;
             marks.push(
                 Plot.areaY(sortedRows, {
                     x: "Date",
@@ -471,7 +477,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 })
             );
         } else {
-            const baselineX = fields.positionX === "eplusm" ? minExp : 0;
+            const baselineX =
+                fields.positionX === "eplusm"
+                    ? minExp
+                    : fields.positionX === "exponent"
+                    ? minExp - 0.3
+                    : 0;
             marks.push(
                 Plot.areaX(sortedRows, {
                     y: "Date",
