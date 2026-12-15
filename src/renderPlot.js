@@ -488,6 +488,13 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 legend: true,
                 ...(fields.colorHue
                     ? { scheme: "observable10" }
+                    : fields.colorIntensity === "Sentiment"
+                    ? {
+                          domain: SENTIMENT_ORDER,
+                          range: [
+                              "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"
+                          ]
+                      }
                     : { range: ["#9ecae1", "#08306b"] }),
                 tickFormat: fields.colorIntensity === "exponent" ? formatExponentTick : undefined
               }
