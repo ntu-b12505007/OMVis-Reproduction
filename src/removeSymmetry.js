@@ -13,7 +13,7 @@ function getCombinationKey({ dataset, mark, channels }) {
     return `${dataset.dataset}|${mark}|${channels.exponent}|${channels.mantissa}|${channels.attribute2}`;
 }
 
-// Prioritize vertical encodings (positionY > row) with role weights (exponent > mantissa > attribute2)
+// Prioritize vertical encodings (positionY > row) with strict hierarchy: exponent > mantissa > attribute2
 function getVerticalScore({ channels }) {
     const channelScore = (ch) => {
         if (ch === "positionY") return 2;
@@ -22,7 +22,7 @@ function getVerticalScore({ channels }) {
     };
 
     return (
-        channelScore(channels.exponent) * 4 +
+        channelScore(channels.exponent) * 8 +
         channelScore(channels.mantissa) * 2 +
         channelScore(channels.attribute2) * 1
     );
