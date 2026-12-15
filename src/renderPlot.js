@@ -417,7 +417,6 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             }
         }
     } else if (mark === "area-line") {
-        // Sort chronologically so area polygon connects properly
         const sortedRows = [...rows].sort((a, b) => a.Date - b.Date);
 
         if (fields.positionX === "Date") {
@@ -428,9 +427,9 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     y1: baselineY,
                     y2: fields.positionY,
                     fill: colorField || defaultFill,
-                    fillOpacity: 0.75,
-                    stroke: colorField || defaultStroke,
-                    strokeWidth: 1.8
+                    fillOpacity: 0.85,
+                    stroke: colorField ? undefined : defaultStroke,
+                    strokeWidth: 1.5
                 })
             );
         } else {
@@ -441,14 +440,14 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     x1: baselineX,
                     x2: fields.positionX,
                     fill: colorField || defaultFill,
-                    fillOpacity: 0.75,
-                    stroke: colorField || defaultStroke,
-                    strokeWidth: 1.8
+                    fillOpacity: 0.85,
+                    stroke: colorField ? undefined : defaultStroke,
+                    strokeWidth: 1.5
                 })
             );
         }
     }
-
+    
     // Draw border frame around populated facet cells when Column or Row is active
     if (fields.column || fields.row) {
         marks.push(Plot.frame({ stroke: "#1f2348", strokeWidth: 1.1 }));
@@ -487,7 +486,9 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             ? {
                 label: formatFieldLabel(colorField),
                 legend: true,
-                scheme: fields.colorHue ? "observable10" : "blues",
+                ...(fields.colorHue
+                    ? { scheme: "observable10" }
+                    : { range: ["#9ecae1", "#08306b"] }),
                 tickFormat: fields.colorIntensity === "exponent" ? formatExponentTick : undefined
               }
             : undefined,
