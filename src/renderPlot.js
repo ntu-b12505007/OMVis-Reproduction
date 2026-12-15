@@ -108,14 +108,15 @@ function buildAxisScale(field, minExp, maxExp, label) {
     if (field === "Sentiment") {
         return {
             label,
-            domain: SENTIMENT_ORDER
+            domain: SENTIMENT_ORDER,
+            ...(axis === "y" ? { labelAnchor: "top" } : {})
         };
     }
 
     if (field === "Category") {
         return {
             label,
-            labelAnchor: "top"
+            ...(axis === "y" ? { labelAnchor: "top" } : {})
         };
     }
 
