@@ -376,8 +376,8 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         marginRight: computedMarginRight,
         style: { color: "#1f2348", fontSize: "12px" },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
-        x: buildAxisScale(fields.positionX, minExp, maxExp, fields.positionX, "x"),
-        y: buildAxisScale(fields.positionY, minExp, maxExp, fields.positionY, "y"),
+        x: buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x"),
+        y: buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
         fx: fields.column
             ? {
                   label: formatFieldLabel(fields.column),
@@ -396,12 +396,13 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         r: fields.area ? { range: [4, 24] } : undefined,
         color: colorField
             ? {
-                  legend: true,
-                  scheme: fields.colorHue ? "observable10" : "blues",
-                  tickFormat: fields.colorIntensity === "exponent" ? formatExponentTick : undefined
+                label: formatFieldLabel(colorField),
+                legend: true,
+                scheme: fields.colorHue ? "observable10" : "blues",
+                tickFormat: fields.colorIntensity === "exponent" ? formatExponentTick : undefined
               }
             : undefined,
-        symbol: fields.shape ? { legend: true } : undefined,
+        symbol: fields.shape ? { label: formatFieldLabel(fields.shape), legend: true } : undefined,
         marks
     });
 }
