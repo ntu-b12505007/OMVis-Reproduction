@@ -73,7 +73,7 @@ function resolveChannelFields(dataset, channels) {
 }
 
 // Build axis scale options based on bound field
-function buildAxisScale(field, minExp, maxExp, label) {
+function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
     if (!field) return { axis: null };
 
     if (field === "eplusm") {
@@ -356,8 +356,8 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         marginRight: computedMarginRight,
         style: { color: "#1f2348", fontSize: "12px" },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
-        x: buildAxisScale(fields.positionX, minExp, maxExp, fields.positionX),
-        y: buildAxisScale(fields.positionY, minExp, maxExp, fields.positionY),
+        x: buildAxisScale(fields.positionX, minExp, maxExp, fields.positionX, "x"),
+        y: buildAxisScale(fields.positionY, minExp, maxExp, fields.positionY, "y"),
         fx: fields.column
             ? {
                   label: fields.column,
