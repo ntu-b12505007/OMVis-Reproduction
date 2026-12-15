@@ -267,7 +267,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             // Temporal Line mark renders as Rect (1-day interval)
             const oneDayMs = 24 * 60 * 60 * 1000;
             if (fields.positionX === "Date") {
-                const baselineY = fields.positionY === "eplusm" ? minExp : 0;
+                const baselineY =
+                    fields.positionY === "eplusm"
+                        ? minExp
+                        : fields.positionY === "exponent"
+                        ? minExp - 0.3
+                        : 0;
                 marks.push(
                     Plot.rectY(rows, {
                         x1: (d) => d.Date,
@@ -277,12 +282,17 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                         fx: fields.column || undefined,
                         fy: fields.row || undefined,
                         fill: colorField || defaultFill,
-                        stroke: colorField || defaultStroke,
+                        stroke: colorField ? undefined : defaultStroke,
                         strokeWidth: 1.2
                     })
                 );
             } else {
-                const baselineX = fields.positionX === "eplusm" ? minExp : 0;
+                const baselineX =
+                    fields.positionX === "eplusm"
+                        ? minExp
+                        : fields.positionX === "exponent"
+                        ? minExp - 0.3
+                        : 0;
                 marks.push(
                     Plot.rectX(rows, {
                         y1: (d) => d.Date,
@@ -292,7 +302,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                         fx: fields.column || undefined,
                         fy: fields.row || undefined,
                         fill: colorField || defaultFill,
-                        stroke: colorField || defaultStroke,
+                        stroke: colorField ? undefined : defaultStroke,
                         strokeWidth: 1.2
                     })
                 );
