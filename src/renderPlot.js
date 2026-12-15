@@ -112,6 +112,13 @@ function buildAxisScale(field, minExp, maxExp, label) {
         };
     }
 
+    if (field === "Category") {
+        return {
+            label,
+            labelAnchor: "top"
+        };
+    }
+
     return { label };
 }
 
@@ -131,10 +138,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
 
     const computedWidth = fields.column
         ? Math.max(width, colCount * 115 + 180)
-        : width;
+        : (isTextY ? Math.max(width, 695) : width);
     const computedHeight = fields.row
         ? Math.max(height, rowCount * 115 + 120)
         : height;
+    const isTextY = fields.positionY === "Category" || fields.positionY === "Sentiment";
+    const computedMarginLeft = isTextY ? 130 : 75;
     const computedMarginRight = fields.row ? 135 : 30;
     const computedMarginTop = fields.column ? 45 : 25;
 
@@ -340,7 +349,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         width: computedWidth,
         height: computedHeight,
         marginTop: computedMarginTop,
-        marginLeft: 75,
+        marginLeft: computedMarginLeft,
         marginBottom: 55,
         marginRight: computedMarginRight,
         style: { color: "#1f2348", fontSize: "12px" },
