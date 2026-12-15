@@ -289,43 +289,78 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 );
             }
         } else {
-            // Nominal / Ordinal Line mark renders as Bar
-            const isHorizontal =
-                fields.positionX === "eplusm" ||
-                fields.positionX === "exponent" ||
-                fields.positionX === "mantissa" ||
-                (fields.length && !fields.positionY);
+            const numericFields = new Set(["exponent", "mantissa", "eplusm"]);
+            const isBothNumeric =
+                numericFields.has(fields.positionX) && numericFields.has(fields.positionY);
 
-            if (isHorizontal) {
-                const valField = fields.positionX || fields.length;
-                const baselineX = valField === "eplusm" ? minExp : 0;
-                marks.push(
-                    Plot.barX(rows, {
-                        y: fields.positionY || undefined,
-                        x1: baselineX,
-                        x2: valField,
-                        fx: fields.column || undefined,
-                        fy: fields.row || undefined,
-                        fill: colorField || defaultFill,
-                        stroke: colorField || defaultStroke,
-                        strokeWidth: 1.2
-                    })
-                );
+            if (isBothNumeric) {
+                // X 與 Y 皆為連續數值時，用垂直/水平 Rule 線段代替 Bar（避免 band scale 寬度為 0 報錯）
+                if (fields.positionX === "mantissa") {
+                    const baselineY = fields.positionY === "eplusm" ? minExp : minExp - 0.3;
+                    marks.push(
+                        Plot.ruleX(rows, {
+                            x: fields.positionX,
+                            y1: baselineY,
+                            y2: fields.positionY,
+                            fx: fields.column || undefined,
+                            fy: fields.row || undefined,
+                            stroke: colorField || defaultStroke,
+                            strokeWidth: 3
+                        })
+                    );
+                } else {
+                    const baselineX = fields.positionX === "eplusm" ? minExp : minExp - 0.3;
+                    marks.push(
+                        Plot.ruleY(rows, {
+                            y: fields.positionY,
+                            x1: baselineX,
+                            x2: fields.positionX,
+                            fx: fields.column || undefined,
+                            fy: fields.row || undefined,
+                            stroke: colorField || defaultStroke,
+                            strokeWidth: 3
+                        })
+                    );
+                }
             } else {
-                const valField = fields.positionY || fields.length;
-                const baselineY = valField === "eplusm" ? minExp : 0;
-                marks.push(
-                    Plot.barY(rows, {
-                        x: fields.positionX || undefined,
-                        y1: baselineY,
-                        y2: valField,
-                        fx: fields.column || undefined,
-                        fy: fields.row || undefined,
-                        fill: colorField || defaultFill,
-                        stroke: colorField || defaultStroke,
-                        strokeWidth: 1.2
-                    })
-                );
+                // Nominal / Ordinal Line mark renders as Bar
+                const isHorizontal =
+                    fields.positionX === "eplusm" ||
+                    fields.positionX === "exponent" ||
+                    fields.positionX === "mantissa" ||
+                    (fields.length && !fields.positionY);
+
+                if (isHorizontal) {
+                    const valField = fields.positionX || fields.length;
+                    const baselineX = valField === "eplusm" ? minExp : 0;
+                    marks.push(
+                        Plot.barX(rows, {
+                            y: fields.positionY || undefined,
+                            x1: baselineX,
+                            x2: valField,
+                            fx: fields.column || undefined,
+                            fy: fields.row || undefined,
+                            fill: colorField || defaultFill,
+                            stroke: colorField || defaultStroke,
+                            strokeWidth: 1.2
+                        })
+                    );
+                } else {
+                    const valField = fields.positionY || fields.length;
+                    const baselineY = valField === "eplusm" ? minExp : 0;
+                    marks.push(
+                        Plot.barY(rows, {
+                            x: fields.positionX || undefined,
+                            y1: baselineY,
+                            y2: valField,
+                            fx: fields.column || undefined,
+                            fy: fields.row || undefined,
+                            fill: colorField || defaultFill,
+                            stroke: colorField || defaultStroke,
+                            strokeWidth: 1.2
+                        })
+                    );
+                }
             }
         }
     } else if (mark === "area-line") {
