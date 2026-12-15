@@ -160,13 +160,12 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const computedMarginTop = fields.column ? 45 : 25;
     const computedMarginBottom = isTextX ? 115 : 55;
 
-    // 同步補足因為加大 marginLeft 而需要的總寬度，維持繪圖區比例不被壓縮
     const extraLeft = computedMarginLeft - 75;
     const computedWidth = fields.column
         ? Math.max(width + extraLeft, colCount * 115 + 180 + extraLeft)
         : width + extraLeft;
     const computedHeight =
-        (fields.row ? Math.max(height, rowCount * 115 + 120) : height) +
+        (fields.row ? Math.max(height, rowCount * 95 + 110) : height) +
         (isTextX ? 60 : 0);
 
     const marks = [];
