@@ -208,40 +208,36 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             );
             const maxLen = Math.max(...rows.map((d) => Number(d[fields.length]) || 0)) || 1;
 
-            // Point + Length renders as centered proportional glyph rects (matching author's ID:103 style)
+            // Point + Length renders as centered proportional glyph rects
             if (fields.positionY && !fields.positionX) {
                 marks.push(
-                    Plot.rect(
-                        sortedByLen,
-                        Plot.dodgeX("middle", {
-                            y: fields.positionY,
-                            r: (d) => 2 + ((Number(d[fields.length]) || 0) / maxLen) * 20,
-                            height: 6,
-                            dy: -3,
-                            fx: fields.column || undefined,
-                            fy: fields.row || undefined,
-                            fill: colorField || defaultFill,
-                            stroke: defaultStroke,
-                            strokeWidth: 1.2
-                        })
-                    )
+                    Plot.rect(sortedByLen, {
+                        y: fields.positionY,
+                        x1: (d) => -(0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8),
+                        x2: (d) => 0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8,
+                        height: 7,
+                        dy: -3.5,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        fill: colorField || defaultFill,
+                        stroke: defaultStroke,
+                        strokeWidth: 1.2
+                    })
                 );
             } else if (fields.positionX && !fields.positionY) {
                 marks.push(
-                    Plot.rect(
-                        sortedByLen,
-                        Plot.dodgeY("middle", {
-                            x: fields.positionX,
-                            r: (d) => 2 + ((Number(d[fields.length]) || 0) / maxLen) * 20,
-                            width: 6,
-                            dx: -3,
-                            fx: fields.column || undefined,
-                            fy: fields.row || undefined,
-                            fill: colorField || defaultFill,
-                            stroke: defaultStroke,
-                            strokeWidth: 1.2
-                        })
-                    )
+                    Plot.rect(sortedByLen, {
+                        x: fields.positionX,
+                        y1: (d) => -(0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8),
+                        y2: (d) => 0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8,
+                        width: 7,
+                        dx: -3.5,
+                        fx: fields.column || undefined,
+                        fy: fields.row || undefined,
+                        fill: colorField || defaultFill,
+                        stroke: defaultStroke,
+                        strokeWidth: 1.2
+                    })
                 );
             } else {
                 // Both X and Y occupied -> vertical rule segment proportional to normalized length
