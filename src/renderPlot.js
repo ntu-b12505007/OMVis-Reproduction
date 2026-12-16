@@ -173,7 +173,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const extraHorizontal = (computedMarginLeft - 75) + (computedMarginRight - 35);
     // Keep column width compact (72px/col) so 7-column charts stay close to standard width (~750px)
     const computedWidth = fields.column
-        ? Math.max(width + extraHorizontal, colCount * 95 + 120 + extraHorizontal)
+        ? Math.max(width + extraHorizontal, colCount * 85 + 120 + extraHorizontal)
         : width + extraHorizontal;
     const computedHeight =
         (fields.row ? Math.max(height, rowCount * 105 + 110) : height) +
@@ -546,7 +546,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         fx: fields.column
             ? {
                   label: formatFieldLabel(fields.column),
-                  padding: 0.18,
+                  padding: 0.12,
                   tickFormat: fields.column === "exponent" ? formatExponentTick : undefined
               }
             : undefined,
