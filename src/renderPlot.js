@@ -208,35 +208,29 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             );
             const maxLen = Math.max(...rows.map((d) => Number(d[fields.length]) || 0)) || 1;
 
-            // Point + Length renders as centered proportional glyph rects
+            // Point + Length renders as centered proportional horizontal/vertical thick segments
             if (fields.positionY && !fields.positionX) {
                 marks.push(
-                    Plot.rect(sortedByLen, {
+                    Plot.ruleY(sortedByLen, {
                         y: fields.positionY,
                         x1: (d) => -(0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8),
                         x2: (d) => 0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8,
-                        height: 7,
-                        dy: -3.5,
                         fx: fields.column || undefined,
                         fy: fields.row || undefined,
-                        fill: colorField || defaultFill,
-                        stroke: defaultStroke,
-                        strokeWidth: 1.2
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 7
                     })
                 );
             } else if (fields.positionX && !fields.positionY) {
                 marks.push(
-                    Plot.rect(sortedByLen, {
+                    Plot.ruleX(sortedByLen, {
                         x: fields.positionX,
                         y1: (d) => -(0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8),
                         y2: (d) => 0.2 + ((Number(d[fields.length]) || 0) / maxLen) * 1.8,
-                        width: 7,
-                        dx: -3.5,
                         fx: fields.column || undefined,
                         fy: fields.row || undefined,
-                        fill: colorField || defaultFill,
-                        stroke: defaultStroke,
-                        strokeWidth: 1.2
+                        stroke: colorField || defaultStroke,
+                        strokeWidth: 7
                     })
                 );
             } else {
