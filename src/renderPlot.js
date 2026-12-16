@@ -82,7 +82,7 @@ function formatFieldLabel(field) {
 }
 
 // Build axis scale options based on bound field
-function buildAxisScale(field, minExp, maxExp, label, axis = "y", isFaceted = false) {
+function buildAxisScale(field, minExp, maxExp, label, axis = "y") {
     if (!field) return { axis: null };
 
     if (field === "eplusm") {
@@ -110,7 +110,7 @@ function buildAxisScale(field, minExp, maxExp, label, axis = "y", isFaceted = fa
         return {
             label,
             domain: [0, 10],
-            ticks: isFaceted ? [1, 5, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            ticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         };
     }
 
@@ -173,10 +173,10 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     const extraHorizontal = (computedMarginLeft - 75) + (computedMarginRight - 35);
     // Keep column width compact (72px/col) so 7-column charts stay close to standard width (~750px)
     const computedWidth = fields.column
-        ? Math.max(width + extraHorizontal, colCount * 72 + 120 + extraHorizontal)
+        ? Math.max(width + extraHorizontal, colCount * 85 + 120 + extraHorizontal)
         : width + extraHorizontal;
     const computedHeight =
-        (fields.row ? Math.max(height, rowCount * 95 + 110) : height) +
+        (fields.row ? Math.max(height, rowCount * 105 + 110) : height) +
         (isTextX ? 60 : 0);
     const marks = [];
 
@@ -203,12 +203,15 @@ export function renderOMVisPlot(combination, rows, options = {}) {
     // 2. Construct geometric mark according to Section 3.2
     if (mark === "point") {
         if (fields.length) {
+            const sortedByLen = [...rows].sort(
+                (a, b) => (Number(b[fields.length]) || 0) - (Number(a[fields.length]) || 0)
+            );
             const maxLen = Math.max(...rows.map((d) => Number(d[fields.length]) || 0)) || 1;
 
             // Point + Length renders as a 1D Rule mark
             if (fields.positionY && !fields.positionX) {
                 marks.push(
-                    Plot.ruleY(rows, {
+                    Plot.ruleY(sortedByLen, {
                         y: fields.positionY,
                         x1: 0,
                         x2: fields.length,
@@ -220,7 +223,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 );
             } else if (fields.positionX && !fields.positionY) {
                 marks.push(
-                    Plot.ruleX(rows, {
+                    Plot.ruleX(sortedByLen, {
                         x: fields.positionX,
                         y1: 0,
                         y2: fields.length,
@@ -234,7 +237,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 // Both X and Y occupied -> vertical rule segment proportional to normalized length
                 const span = fields.positionY === "exponent" ? 0.6 : 0.45;
                 marks.push(
-                    Plot.ruleX(rows, {
+                    Plot.ruleX(sortedByLen, {
                         x: fields.positionX,
                         y1: fields.positionY,
                         y2: (d) => d[fields.positionY] + ((Number(d[fields.length]) || 0) / maxLen) * span,
@@ -308,12 +311,15 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 );
             }
         } else if (fields.length) {
+            const sortedByLen = [...rows].sort(
+                (a, b) => (Number(b[fields.length]) || 0) - (Number(a[fields.length]) || 0)
+            );
             const maxLen = Math.max(...rows.map((d) => Number(d[fields.length]) || 0)) || 1;
 
             if (fields.positionY && !fields.positionX) {
                 // Y 軸定位、X 軸未佔用 -> 水平線段長度表示 Length（如 #40: Exponent -> Y, Mantissa -> Length）
                 marks.push(
-                    Plot.ruleY(rows, {
+                    Plot.ruleY(sortedByLen, {
                         y: fields.positionY,
                         x1: 0,
                         x2: fields.length,
@@ -326,7 +332,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
             } else if (fields.positionX && !fields.positionY) {
                 // X 軸定位、Y 軸未佔用 -> 垂直線段長度表示 Length
                 marks.push(
-                    Plot.ruleX(rows, {
+                    Plot.ruleX(sortedByLen, {
                         x: fields.positionX,
                         y1: 0,
                         y2: fields.length,
@@ -340,7 +346,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                 // X 與 Y 皆已佔用 -> 在對應位置畫出比例長度的線段
                 const span = fields.positionY === "exponent" ? 0.6 : 0.45;
                 marks.push(
-                    Plot.ruleX(rows, {
+                    Plot.ruleX(sortedByLen, {
                         x: fields.positionX,
                         y1: fields.positionY,
                         y2: (d) => d[fields.positionY] + ((Number(d[fields.length]) || 0) / maxLen) * span,
@@ -393,6 +399,13 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     fields.positionX === "mantissa" ||
                     (fields.length && !fields.positionY);
 
+                const valField = isHorizontal
+                    ? (fields.positionX || fields.length)
+                    : (fields.positionY || fields.length);
+                const sortedByVal = [...rows].sort(
+                    (a, b) => (Number(b[valField]) || 0) - (Number(a[valField]) || 0)
+                );
+
                 if (isHorizontal) {
                     const valField = fields.positionX || fields.length;
                     const baselineX =
@@ -405,7 +418,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     if (!fields.positionY) {
                         // Y 軸未分配時，所有資料在同一個 Y 通道，改用垂直短線標示各值位置，避免實心長條完全互相遮蓋
                         marks.push(
-                            Plot.ruleX(rows, {
+                            Plot.ruleX(sortedByVal, {
                                 x: valField,
                                 fx: fields.column || undefined,
                                 fy: fields.row || undefined,
@@ -415,7 +428,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                         );
                     } else {
                         marks.push(
-                            Plot.barX(rows, {
+                            Plot.barX(sortedByVal, {
                                 y: fields.positionY,
                                 x1: baselineX,
                                 x2: valField,
@@ -439,7 +452,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                     if (!fields.positionX) {
                         // X 軸未分配時（如 #14: EplusM -> Position Y, Sentiment -> Color Intensity），改用水平線段顯示各色階位置
                         marks.push(
-                            Plot.ruleY(rows, {
+                            Plot.ruleY(sortedByVal, {
                                 y: valField,
                                 fx: fields.column || undefined,
                                 fy: fields.row || undefined,
@@ -449,7 +462,7 @@ export function renderOMVisPlot(combination, rows, options = {}) {
                         );
                     } else {
                         marks.push(
-                            Plot.barY(rows, {
+                            Plot.barY(sortedByVal, {
                                 x: fields.positionX,
                                 y1: baselineY,
                                 y2: valField,
@@ -523,11 +536,11 @@ export function renderOMVisPlot(combination, rows, options = {}) {
         style: { color: "#1f2348", fontSize: "12px" },
         grid: fields.positionY !== "eplusm" && fields.positionX !== "eplusm",
         x: {
-            ...buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x", Boolean(fields.column)),
+            ...buildAxisScale(fields.positionX, minExp, maxExp, formatFieldLabel(fields.positionX), "x"),
             ...(mark === "point" && fields.positionX ? { inset: fields.area ? 26 : 10 } : {})
         },
         y: {
-            ...buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y", Boolean(fields.row)),
+            ...buildAxisScale(fields.positionY, minExp, maxExp, formatFieldLabel(fields.positionY), "y"),
             ...(mark === "point" && fields.positionY ? { inset: fields.area ? 26 : 10 } : {})
         },
         fx: fields.column
